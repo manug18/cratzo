@@ -77,7 +77,7 @@ export default function MemberTable({ clientId }: Props) {
             placeholder="Search members…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full pl-9 pr-4 py-2 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:placeholder-gray-400"
           />
         </div>
 
@@ -101,9 +101,9 @@ export default function MemberTable({ clientId }: Props) {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
         <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
             <tr>
               <th className="px-4 py-3 w-10">
                 <button onClick={toggleAll} className="text-gray-400 hover:text-indigo-600 transition">
@@ -116,23 +116,23 @@ export default function MemberTable({ clientId }: Props) {
               </th>
               {["Name", "Email", "Phone", "Domain", "Title", "Trust", "Follow-up", "Last Contact", "Actions"].map(
                 (h) => (
-                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">
+                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide whitespace-nowrap">
                     {h}
                   </th>
                 )
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 bg-white">
+          <tbody className="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
             {members.length === 0 && (
               <tr>
-                <td colSpan={10} className="text-center py-12 text-gray-400">
+                <td colSpan={10} className="text-center py-12 text-gray-400 dark:text-gray-500">
                   No members yet. Add the first one.
                 </td>
               </tr>
             )}
             {members.map((m) => (
-              <tr key={m.id} className={`hover:bg-gray-50 transition ${selected.has(m.id) ? "bg-indigo-50/50" : ""}`}>
+              <tr key={m.id} className={`hover:bg-gray-50 dark:hover:bg-gray-700/50 transition ${selected.has(m.id) ? "bg-indigo-50/50 dark:bg-indigo-900/20" : ""}`}>
                 <td className="px-4 py-3">
                   <button onClick={() => toggleSelect(m.id)} className="text-gray-400 hover:text-indigo-600 transition">
                     {selected.has(m.id) ? (
@@ -143,16 +143,16 @@ export default function MemberTable({ clientId }: Props) {
                   </button>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="font-medium text-gray-800 whitespace-nowrap">{m.fullName}</div>
+                  <div className="font-medium text-gray-800 dark:text-gray-100 whitespace-nowrap">{m.fullName}</div>
                 </td>
-                <td className="px-4 py-3 text-gray-600">{m.email}</td>
-                <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{m.phone || "—"}</td>
-                <td className="px-4 py-3 text-gray-600">
+                <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{m.email}</td>
+                <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{m.phone || "—"}</td>
+                <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                   {m.domain ? (
-                    <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{m.domain}</span>
+                    <span className="font-mono text-xs bg-gray-100 dark:bg-gray-700 dark:text-gray-300 px-2 py-0.5 rounded">{m.domain}</span>
                   ) : "—"}
                 </td>
-                <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{m.title || "—"}</td>
+                <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">{m.title || "—"}</td>
                 <td className="px-4 py-3">
                   <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${trustColors[m.trustLevel]}`}>
                     {m.trustLevel}
@@ -165,7 +165,7 @@ export default function MemberTable({ clientId }: Props) {
                     <span className="text-gray-400 text-xs">No</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-gray-500 whitespace-nowrap text-xs">
+                <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap text-xs">
                   {m.lastContactedAt ? new Date(m.lastContactedAt).toLocaleDateString() : "—"}
                 </td>
                 <td className="px-4 py-3">

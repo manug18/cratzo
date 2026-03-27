@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import LoginPage from "./pages/LoginPage";
@@ -9,15 +10,15 @@ import "./App.css";
 
 function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <aside className="w-56 bg-white border-r border-gray-200 px-3 py-4 flex flex-col">
+    <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
+      <aside className="w-56 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 px-3 py-4 flex flex-col">
         <div className="mb-6 px-2">
           <h1 className="text-xl font-bold text-indigo-600 tracking-tight">Cratzo</h1>
-          <p className="text-xs text-gray-400 mt-0.5">Client Manager</p>
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Client Manager</p>
         </div>
         <Navbar />
       </aside>
-      <main className="flex-1 p-8 overflow-auto">
+      <main className="flex-1 p-8 overflow-auto bg-gray-50 dark:bg-gray-900">
         {children}
       </main>
     </div>
@@ -26,6 +27,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
 function App() {
   return (
+    <ThemeProvider>
     <BrowserRouter>
       <AuthProvider>
         <Routes>
@@ -54,6 +56,7 @@ function App() {
         </Routes>
       </AuthProvider>
     </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

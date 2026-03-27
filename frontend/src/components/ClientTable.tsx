@@ -42,7 +42,7 @@ export default function ClientTable() {
             placeholder="Search by name, industry…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="w-full pl-9 pr-4 py-2 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:placeholder-gray-400"
           />
         </div>
         <button
@@ -65,22 +65,22 @@ export default function ClientTable() {
           {clients.map((client) => (
             <div
               key={client.id}
-              className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition cursor-pointer group"
+              className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm hover:shadow-md transition cursor-pointer group"
               onClick={() => navigate(`/clients/${client.id}`)}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-gray-800 truncate group-hover:text-indigo-600 transition">
+                  <h3 className="font-semibold text-gray-800 dark:text-gray-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
                     {client.name}
                   </h3>
                   {client.industry && (
                     <p className="text-xs text-indigo-500 mt-0.5">{client.industry}</p>
                   )}
                 </div>
-                <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-indigo-400 flex-shrink-0 mt-0.5 transition" />
+                <ChevronRight className="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-indigo-400 flex-shrink-0 mt-0.5 transition" />
               </div>
 
-              <div className="mt-3 space-y-1 text-xs text-gray-500">
+              <div className="mt-3 space-y-1 text-xs text-gray-500 dark:text-gray-400">
                 {client.website && (
                   <p className="truncate">
                     <span className="text-gray-400">Web: </span>{client.website}
@@ -99,7 +99,7 @@ export default function ClientTable() {
               </div>
 
               <div className="mt-4 flex items-center justify-between">
-                <span className="flex items-center gap-1 text-xs text-gray-400">
+                <span className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
                   <Users className="w-3 h-3" />
                   {client.memberCount} member{client.memberCount !== 1 ? "s" : ""}
                 </span>
