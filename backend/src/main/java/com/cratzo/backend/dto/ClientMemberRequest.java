@@ -1,5 +1,6 @@
 package com.cratzo.backend.dto;
 
+import com.cratzo.backend.entity.EmailType;
 import com.cratzo.backend.entity.TrustLevel;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -18,5 +19,8 @@ public record ClientMemberRequest(
         TrustLevel trustLevel,
         boolean needContact,
         LocalDateTime lastContactedAt,
-        String notes
+        String notes,
+        boolean emailSent,
+        EmailType emailType,
+        LocalDateTime emailSentAt
 ) {}

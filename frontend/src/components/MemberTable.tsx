@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getMembersByClient, deleteMember, markMemberContacted } from "../api/members";
-import type { ClientMember, TrustLevel } from "../types";
+import type { ClientMember, EmailType, TrustLevel } from "../types";
 import MemberFormModal from './MemberFormModal';
 import BulkEmailModal from './BulkEmailModal';
 import {
@@ -18,17 +18,25 @@ interface Props {
   clientId: number;
 }
 
+type EmailSentFilter = "all" | "sent" | "not_sent";
+type EmailTypeFilter = "all" | "INITIAL" | "FOLLOW_UP";
+
 export default function MemberTable({ clientId }: Props) {
   const [search, setSearch] = useState("");
+  const [emailSentFilter, setEmailSentFilter] = useState<EmailSentFilter>("all");
+  const [emailTypeFilter, setEmailTypeFilter] = useState<EmailTypeFilter>("all");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [editing, setEditing] = useState<ClientMember | null>(null);
   const [creating, setCreating] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
   const queryClient = useQueryClient();
 
+  const emailSentParam = emailSentFilter === "sent" ? true : emailSentFilter === "not_sent" ? false : undefined;
+  const emailTypeParam = emailTypeFilter !== "all" ? (emailTypeFilter as EmailType) : undefined;
+
   const { data: members = [], isLoading } = useQuery({
-    queryKey: ["members", clientId, search],
-    queryFn: () => getMembersByClient(clientId, search || undefined),
+    queryKey: ["members", clientId, search, emailSentFilter, emailTypeFilter],
+    queryFn: () => getMembersByClient(clientId, search || undefined, emailSentParam, emailTypeParam),
   });
 
   const deleteMut = useMutation({
@@ -81,6 +89,26 @@ export default function MemberTable({ clientId }: Props) {
           />
         </div>
 
+        <select
+          value={emailSentFilter}
+          onChange={(e) => { setEmailSentFilter(e.target.value as EmailSentFilter); setEmailTypeFilter("all"); }}
+          className="px-3 py-2 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        >
+          <option value="all">All (email status)</option>
+          <option value="sent">Email sent</option>
+          <option value="not_sent">Email not sent</option>
+        </select>
+
+        <select
+          value={emailTypeFilter}
+          onChange={(e) => { setEmailTypeFilter(e.target.value as EmailTypeFilter); setEmailSentFilter("all"); }}
+          className="px-3 py-2 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        >
+          <option value="all">All (email type)</option>
+          <option value="INITIAL">Initial email</option>
+          <option value="FOLLOW_UP">Follow-up email</option>
+        </select>
+
         {selected.size > 0 && (
           <button
             onClick={() => setShowEmail(true)}
@@ -114,7 +142,7 @@ export default function MemberTable({ clientId }: Props) {
                   )}
                 </button>
               </th>
-              {["Name", "Email", "Phone", "Domain", "Title", "Trust", "Follow-up", "Last Contact", "Actions"].map(
+              {["Name", "Email", "Phone", "Domain", "Title", "Trust", "Follow-up", "Last Contact", "Email Sent", "Email Type", "Actions"].map(
                 (h) => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide whitespace-nowrap">
                     {h}
@@ -126,7 +154,7 @@ export default function MemberTable({ clientId }: Props) {
           <tbody className="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
             {members.length === 0 && (
               <tr>
-                <td colSpan={10} className="text-center py-12 text-gray-400 dark:text-gray-500">
+                <td colSpan={12} className="text-center py-12 text-gray-400 dark:text-gray-500">
                   No members yet. Add the first one.
                 </td>
               </tr>
@@ -167,6 +195,22 @@ export default function MemberTable({ clientId }: Props) {
                 </td>
                 <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap text-xs">
                   {m.lastContactedAt ? new Date(m.lastContactedAt).toLocaleDateString() : "—"}
+                </td>
+                <td className="px-4 py-3">
+                  {m.emailSent ? (
+                    <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">Sent</span>
+                  ) : (
+                    <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full text-xs font-semibold dark:bg-gray-700 dark:text-gray-400">Not sent</span>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  {m.emailType === "INITIAL" && (
+                    <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs font-semibold">Initial</span>
+                  )}
+                  {m.emailType === "FOLLOW_UP" && (
+                    <span className="px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold">Follow-up</span>
+                  )}
+                  {!m.emailType && <span className="text-gray-400 text-xs">—</span>}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1">
@@ -210,6 +254,7 @@ export default function MemberTable({ clientId }: Props) {
 
       {showEmail && (
         <BulkEmailModal
+          clientId={clientId}
           memberIds={Array.from(selected)}
           onClose={() => setShowEmail(false)}
           onSent={() => { setShowEmail(false); setSelected(new Set()); }}

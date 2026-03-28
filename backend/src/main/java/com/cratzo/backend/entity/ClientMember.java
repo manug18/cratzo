@@ -19,7 +19,9 @@ import java.time.LocalDateTime;
         @Index(name = "idx_member_client_id", columnList = "client_id"),
         @Index(name = "idx_member_email", columnList = "email"),
         @Index(name = "idx_member_domain", columnList = "domain"),
-        @Index(name = "idx_member_need_contact", columnList = "need_contact")
+        @Index(name = "idx_member_need_contact", columnList = "need_contact"),
+        @Index(name = "idx_member_email_sent", columnList = "email_sent"),
+        @Index(name = "idx_member_email_type", columnList = "email_type")
     }
 )
 @Data
@@ -71,6 +73,16 @@ public class ClientMember {
 
     @Column(columnDefinition = "TEXT")
     private String notes;
+
+    @Column(name = "email_sent", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean emailSent = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "email_type")
+    private EmailType emailType;
+
+    @Column(name = "email_sent_at")
+    private LocalDateTime emailSentAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

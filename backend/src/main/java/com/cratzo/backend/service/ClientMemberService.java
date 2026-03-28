@@ -4,6 +4,7 @@ import com.cratzo.backend.dto.ClientMemberRequest;
 import com.cratzo.backend.dto.ClientMemberResponse;
 import com.cratzo.backend.entity.Client;
 import com.cratzo.backend.entity.ClientMember;
+import com.cratzo.backend.entity.EmailType;
 import com.cratzo.backend.entity.TrustLevel;
 import com.cratzo.backend.repository.ClientMemberRepository;
 import com.cratzo.backend.repository.ClientRepository;
@@ -23,10 +24,17 @@ public class ClientMemberService {
     private final ClientRepository clientRepository;
 
     @Transactional(readOnly = true)
-    public List<ClientMemberResponse> getMembersByClient(Long clientId, String search) {
-        List<ClientMember> members = (search != null && !search.isBlank())
-                ? memberRepository.searchByClient(clientId, search.trim())
-                : memberRepository.findByClientId(clientId);
+    public List<ClientMemberResponse> getMembersByClient(Long clientId, String search, Boolean emailSent, EmailType emailType) {
+        List<ClientMember> members;
+        if (search != null && !search.isBlank()) {
+            members = memberRepository.searchByClient(clientId, search.trim());
+        } else if (emailSent != null) {
+            members = memberRepository.findByClientIdAndEmailSent(clientId, emailSent);
+        } else if (emailType != null) {
+            members = memberRepository.findByClientIdAndEmailType(clientId, emailType);
+        } else {
+            members = memberRepository.findByClientId(clientId);
+        }
         return members.stream().map(this::toResponse).toList();
     }
 
@@ -74,6 +82,18 @@ public class ClientMemberService {
         return toResponse(memberRepository.save(member));
     }
 
+    public void markEmailSent(List<Long> ids, EmailType emailType) {
+        List<ClientMember> members = memberRepository.findAllById(ids);
+        LocalDateTime now = LocalDateTime.now();
+        for (ClientMember m : members) {
+            m.setEmailSent(true);
+            m.setEmailType(emailType);
+            m.setEmailSentAt(now);
+            m.setLastContactedAt(now);
+        }
+        memberRepository.saveAll(members);
+    }
+
     public List<ClientMemberResponse> getMembersByIds(List<Long> ids) {
         return memberRepository.findAllById(ids).stream().map(this::toResponse).toList();
     }
@@ -94,6 +114,9 @@ public class ClientMemberService {
         member.setNeedContact(req.needContact());
         member.setLastContactedAt(req.lastContactedAt());
         member.setNotes(req.notes());
+        member.setEmailSent(req.emailSent());
+        member.setEmailType(req.emailType());
+        member.setEmailSentAt(req.emailSentAt());
     }
 
     public ClientMemberResponse toResponse(ClientMember m) {
@@ -112,6 +135,9 @@ public class ClientMemberService {
                 m.isNeedContact(),
                 m.getLastContactedAt(),
                 m.getNotes(),
+                m.isEmailSent(),
+                m.getEmailType(),
+                m.getEmailSentAt(),
                 m.getCreatedAt(),
                 m.getUpdatedAt()
         );

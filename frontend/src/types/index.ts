@@ -1,4 +1,5 @@
 export type TrustLevel = "LOW" | "MEDIUM" | "HIGH";
+export type EmailType = "INITIAL" | "FOLLOW_UP";
 
 // ── Client (company / organisation) ──────────────────────────────────────────
 export interface Client {
@@ -39,6 +40,9 @@ export interface ClientMember {
   needContact: boolean;
   lastContactedAt: string | null;
   notes: string | null;
+  emailSent: boolean;
+  emailType: EmailType | null;
+  emailSentAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -55,6 +59,9 @@ export interface ClientMemberRequest {
   needContact: boolean;
   lastContactedAt: string | null;
   notes: string;
+  emailSent: boolean;
+  emailType: EmailType | null;
+  emailSentAt: string | null;
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createMember, updateMember } from "../api/members";
-import type { ClientMember, ClientMemberRequest, TrustLevel } from "../types";
+import type { ClientMember, ClientMemberRequest, EmailType, TrustLevel } from "../types";
 import { X } from "lucide-react";
 
 interface Props {
@@ -11,6 +11,10 @@ interface Props {
 }
 
 const trustLevels: TrustLevel[] = ["LOW", "MEDIUM", "HIGH"];
+const emailTypes: { value: EmailType; label: string }[] = [
+  { value: "INITIAL", label: "Initial" },
+  { value: "FOLLOW_UP", label: "Follow-up" },
+];
 
 export default function MemberFormModal({ clientId, member, onClose }: Props) {
   const queryClient = useQueryClient();
@@ -28,6 +32,9 @@ export default function MemberFormModal({ clientId, member, onClose }: Props) {
     needContact: member?.needContact ?? false,
     lastContactedAt: member?.lastContactedAt ?? null,
     notes: member?.notes ?? "",
+    emailSent: member?.emailSent ?? false,
+    emailType: member?.emailType ?? null,
+    emailSentAt: member?.emailSentAt ?? null,
   });
 
   const [error, setError] = useState<string | null>(null);
@@ -120,8 +127,30 @@ export default function MemberFormModal({ clientId, member, onClose }: Props) {
             <input type="checkbox" checked={form.needContact}
               onChange={(e) => set("needContact", e.target.checked)}
               className="w-4 h-4 accent-indigo-600" />
-            <span className="text-sm text-gray-700">Needs follow-up contact</span>
+            <span className="text-sm text-gray-700 dark:text-gray-300">Needs follow-up contact</span>
           </label>
+
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" checked={form.emailSent}
+              onChange={(e) => set("emailSent", e.target.checked)}
+              className="w-4 h-4 accent-indigo-600" />
+            <span className="text-sm text-gray-700 dark:text-gray-300">Email sent</span>
+          </label>
+
+          {form.emailSent && (
+            <Field label="Email Type">
+              <select
+                value={form.emailType ?? ""}
+                onChange={(e) => set("emailType", (e.target.value as EmailType) || null)}
+                className={inp}
+              >
+                <option value="">— select type —</option>
+                {emailTypes.map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
+            </Field>
+          )}
 
           <Field label="Notes">
             <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)}

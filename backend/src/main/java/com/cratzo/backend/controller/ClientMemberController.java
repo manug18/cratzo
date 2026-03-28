@@ -3,8 +3,10 @@ package com.cratzo.backend.controller;
 import com.cratzo.backend.dto.BulkEmailRequest;
 import com.cratzo.backend.dto.ClientMemberRequest;
 import com.cratzo.backend.dto.ClientMemberResponse;
+import com.cratzo.backend.entity.EmailType;
 import com.cratzo.backend.service.ClientMemberService;
 import com.cratzo.backend.service.EmailService;
+import com.cratzo.backend.service.EmailService.EmailResult;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,8 +26,10 @@ public class ClientMemberController {
     @GetMapping
     public List<ClientMemberResponse> getByClient(
             @RequestParam Long clientId,
-            @RequestParam(required = false) String search) {
-        return memberService.getMembersByClient(clientId, search);
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Boolean emailSent,
+            @RequestParam(required = false) EmailType emailType) {
+        return memberService.getMembersByClient(clientId, search, emailSent, emailType);
     }
 
     @GetMapping("/{id}")
@@ -59,16 +63,38 @@ public class ClientMemberController {
     @PostMapping("/bulk-email")
     public Map<String, Object> sendBulkEmail(@Valid @RequestBody BulkEmailRequest request) {
         List<ClientMemberResponse> members = memberService.getMembersByIds(request.memberIds());
-        List<String> emails = members.stream()
-                .map(ClientMemberResponse::email)
-                .filter(e -> e != null && !e.isBlank())
+
+        // Build email→memberId map
+        Map<String, Long> emailToId = new java.util.HashMap<>();
+        for (int i = 0; i < members.size(); i++) {
+            ClientMemberResponse m = members.get(i);
+            if (m.email() != null && !m.email().isBlank()) {
+                emailToId.put(m.email(), request.memberIds().get(i));
+            }
+        }
+
+        List<String> emails = emailToId.keySet().stream().toList();
+        List<EmailResult> results = emailService.sendBulkEmail(emails, request.subject(), request.body());
+
+        List<String> sent = results.stream().filter(EmailResult::success).map(EmailResult::to).toList();
+        List<Map<String, String>> failed = results.stream()
+                .filter(r -> !r.success())
+                .map(r -> Map.of("email", r.to(), "reason", r.error() != null ? r.error() : "Unknown error"))
                 .toList();
 
-        emailService.sendBulkEmail(emails, request.subject(), request.body());
+        // Only mark members whose email actually succeeded
+        List<Long> successIds = sent.stream()
+                .map(emailToId::get)
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        if (!successIds.isEmpty()) {
+            memberService.markEmailSent(successIds, request.emailType());
+        }
 
         return Map.of(
-                "sent", emails.size(),
-                "recipients", emails
+                "sent", sent.size(),
+                "recipients", sent,
+                "failed", failed
         );
     }
 }

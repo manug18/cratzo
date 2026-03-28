@@ -1,5 +1,6 @@
 package com.cratzo.backend.dto;
 
+import com.cratzo.backend.entity.EmailType;
 import com.cratzo.backend.entity.TrustLevel;
 
 import java.time.LocalDateTime;
@@ -19,6 +20,9 @@ public record ClientMemberResponse(
         boolean needContact,
         LocalDateTime lastContactedAt,
         String notes,
+        boolean emailSent,
+        EmailType emailType,
+        LocalDateTime emailSentAt,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {}

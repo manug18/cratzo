@@ -1,8 +1,20 @@
 import api from "./axiosInstance";
-import type { ClientMember, ClientMemberRequest } from "../types";
+import type { ClientMember, ClientMemberRequest, EmailType } from "../types";
 
-export const getMembersByClient = (clientId: number, search?: string): Promise<ClientMember[]> =>
-  api.get("/members", { params: { clientId, ...(search ? { search } : {}) } }).then((r) => r.data);
+export const getMembersByClient = (
+  clientId: number,
+  search?: string,
+  emailSent?: boolean,
+  emailType?: EmailType
+): Promise<ClientMember[]> =>
+  api.get("/members", {
+    params: {
+      clientId,
+      ...(search ? { search } : {}),
+      ...(emailSent !== undefined ? { emailSent } : {}),
+      ...(emailType ? { emailType } : {}),
+    },
+  }).then((r) => r.data);
 
 export const getMember = (id: number): Promise<ClientMember> =>
   api.get(`/members/${id}`).then((r) => r.data);
@@ -22,6 +34,7 @@ export const markMemberContacted = (id: number): Promise<ClientMember> =>
 export const sendBulkEmail = (
   memberIds: number[],
   subject: string,
-  body: string
-): Promise<{ sent: number; recipients: string[] }> =>
-  api.post("/members/bulk-email", { memberIds, subject, body }).then((r) => r.data);
+  body: string,
+  emailType: EmailType
+): Promise<{ sent: number; recipients: string[]; failed: { email: string; reason: string }[] }> =>
+  api.post("/members/bulk-email", { memberIds, subject, body, emailType }).then((r) => r.data);

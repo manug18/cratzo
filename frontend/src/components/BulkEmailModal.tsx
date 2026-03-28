@@ -1,23 +1,30 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { sendBulkEmail } from "../api/members";
+import type { EmailType } from "../types";
 import { X, Mail } from "lucide-react";
 
 interface Props {
+  clientId: number;
   memberIds: number[];
   onClose: () => void;
   onSent: () => void;
 }
 
-export default function BulkEmailModal({ memberIds, onClose, onSent }: Props) {
+export default function BulkEmailModal({ clientId, memberIds, onClose, onSent }: Props) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
-  const [success, setSuccess] = useState<{ sent: number; recipients: string[] } | null>(null);
+  const [emailType, setEmailType] = useState<EmailType>("INITIAL");
+  const [success, setSuccess] = useState<{ sent: number; recipients: string[]; failed: { email: string; reason: string }[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const mut = useMutation({
-    mutationFn: () => sendBulkEmail(memberIds, subject, body),
-    onSuccess: (data) => setSuccess(data),
+    mutationFn: () => sendBulkEmail(memberIds, subject, body, emailType),
+    onSuccess: (data) => {
+      setSuccess(data);
+      queryClient.invalidateQueries({ queryKey: ["members", clientId] });
+    },
     onError: () => setError("Failed to send emails. Check your mail configuration."),
   });
 
@@ -50,16 +57,32 @@ export default function BulkEmailModal({ memberIds, onClose, onSent }: Props) {
 
         {success ? (
           <div className="space-y-4">
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-              <p className="text-sm font-medium text-green-700">
-                ✓ Sent to {success.sent} recipient{success.sent !== 1 ? "s" : ""}
-              </p>
-              <ul className="mt-2 space-y-0.5">
-                {success.recipients.map((r) => (
-                  <li key={r} className="text-xs text-green-600">{r}</li>
-                ))}
-              </ul>
-            </div>
+            {success.sent > 0 && (
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                <p className="text-sm font-medium text-green-700 dark:text-green-400">
+                  ✓ Sent to {success.sent} recipient{success.sent !== 1 ? "s" : ""}
+                </p>
+                <ul className="mt-2 space-y-0.5">
+                  {success.recipients.map((r) => (
+                    <li key={r} className="text-xs text-green-600 dark:text-green-500">{r}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {success.failed.length > 0 && (
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4">
+                <p className="text-sm font-medium text-red-700 dark:text-red-400">
+                  ✗ Failed for {success.failed.length} recipient{success.failed.length !== 1 ? "s" : ""}
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {success.failed.map((f) => (
+                    <li key={f.email} className="text-xs text-red-600 dark:text-red-400">
+                      <span className="font-medium">{f.email}</span>: {f.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="flex justify-end">
               <button onClick={onSent}
                 className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700 transition">
@@ -69,6 +92,18 @@ export default function BulkEmailModal({ memberIds, onClose, onSent }: Props) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-xs font-medium text-gray-500 dark:text-gray-400">Email Type *</label>
+              <select
+                value={emailType}
+                onChange={(e) => setEmailType(e.target.value as EmailType)}
+                className="w-full px-3 py-2 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              >
+                <option value="INITIAL">Initial</option>
+                <option value="FOLLOW_UP">Follow-up</option>
+              </select>
+            </div>
+
             <div className="space-y-1">
               <label className="text-xs font-medium text-gray-500 dark:text-gray-400">Subject *</label>
               <input
